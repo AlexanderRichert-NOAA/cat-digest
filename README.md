@@ -1,9 +1,27 @@
-# CAT Digest
+# cat-digest
 
-Collects recent GitHub content (issues, pull requests, comments) for specified user(s), and provides an LLM-generated summary of work for each user using the Google Gemini API.
+This utility collects recent GitHub content (issues, pull requests, comments) for specified user(s), and optionally provides an LLM-generated summary of work for each user using the Google Gemini API.
+
+> [!IMPORTANT]
+> Use this code at your own risk. Individuals are responsible for ensuring the accuracy of all information included in reports and other communications.
 
 ## Getting started
 
+# Installation
+Install the latest version from TestPyPI:
+```console
+pip install --extra-index-url https://test.pypi.org/simple/ cat-digest
+```
+*or* clone manually:
+```console
+git clone https://github.com/AlexanderRichert-NOAA/cat-digest
+cd cat-digest
+python -m venv .venv
+. .venv/bin/activate
+pip install -e .
+```
+
+# Usage
 First, set the following API keys as environment variables, or provided when prompted by `cat-digest`:
 
 - `GITHUB_TOKEN`: Fine-grained token with read access for Issues, Pull requests,
@@ -12,14 +30,12 @@ First, set the following API keys as environment variables, or provided when pro
 - `GEMINI_API_KEY`: Google AI Studio key, needed only when generating LLM reports.
   Not available through NOAA Google Workspace.
 
+Then run the `cat-digest` executable:
 ```sh
-python -m venv .venv
-. .venv/bin/activate
-pip install -e .
 cat-digest
 ```
 
-On first run, CAT Digest offers to create your config (users and Smartsheet URLs) at `~/.config/cat-digest/config.yaml`. Results are saved under `catdigests/`.
+On first run, it offers to create your config (users and Smartsheet URLs) at `~/.config/cat-digest/config.yaml`. Results are saved under `catdigests/`.
 
 ## Configuration
 
@@ -85,32 +101,6 @@ sensitive data, so use care when capturing or sharing stdout.
 To customize, copy the packaged `llm.toml` (in the `cat_digest` package) to `~/.config/cat-digest/llm.toml` and keep only the keys you want to change (it overrides the packaged defaults key by key). You can change the prompt (`{name}`, `{start_date}`, `{end_date}` are substituted), default model, temperature, thinking levels, and hidden models (`exclude_models`, default `gemini-2.5-*`).
 
 Raw content, including issue text, is sent to Google for summarization; use `--no-llm` to avoid this.
-
-### GitHub pull request metrics
-
-The raw digest includes GitHub's current whole-PR commit count and diff
-additions/deletions as context. These snapshots cover all contributors and may
-include activity after the reporting period, especially for historical reports.
-Separately, it lists the selected person's commits whose GitHub-linked author
-and author timestamp fall within the period, with their count and summed
-per-commit additions/deletions. Commit author dates need not be push dates;
-commits without a linked GitHub author cannot be attributed. Summed commit
-changes are churn, not the net PR diff: the same lines may be counted repeatedly.
-Neither metric alone reliably measures effort.
-The packaged LLM prompt treats whole-PR totals as context only; custom prompt
-overrides should preserve that distinction and restrict work claims to dated,
-in-period activity.
-
-Commit-only PR discovery is best-effort. GitHub's global commit search indexes
-only default branches, so activity solely on an open PR branch can be missed
-unless the PR is found through the existing author/commenter searches. Search
-indexing, inaccessible repositories, unlinked authors, rewritten commits, and
-commit-to-PR association can also affect discovery. Search may return incomplete
-results and is capped at 1,000 results; the application warns about these limits.
-GitHub limits PR commit listings to 250 commits; collection fails explicitly
-instead of reporting incomplete per-person totals when that limit is exceeded
-or the listing does not match the PR's commit count. Commit searches, PR commit
-listings, and per-commit statistics add API requests and can incur rate limits.
 
 ## Tests
 
